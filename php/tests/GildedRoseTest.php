@@ -18,6 +18,7 @@ class GildedRoseTest extends TestCase
     private const AGED_BRIE = 'Aged Brie';
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
     private const BACKSTAGE = 'Backstage passes to a TAFKAL80ETC concert';
+    private const CONJURED = 'Conjured Mana Cake';
     private const NORMAL = '+5 Dexterity Vest';
 
     private static function updateOnce(string $name, int $sellIn, int $quality): Item
@@ -131,6 +132,31 @@ class GildedRoseTest extends TestCase
         $this->assertState(self::updateOnce(self::BACKSTAGE, 5, 48), 4, 50);
     }
 
+    // --- Conjured items ---
+
+    public function testConjuredItemLosesTwoQualityPerDay(): void
+    {
+        $this->assertState(self::updateOnce(self::CONJURED, 10, 20), 9, 18);
+    }
+
+    public function testConjuredItemLosesFourQualityOncePastSellByDate(): void
+    {
+        $this->assertState(self::updateOnce(self::CONJURED, 0, 20), -1, 16);
+        $this->assertState(self::updateOnce(self::CONJURED, -3, 20), -4, 16);
+    }
+
+    public function testConjuredItemQualityIsNeverNegative(): void
+    {
+        $this->assertState(self::updateOnce(self::CONJURED, 5, 1), 4, 0);
+        $this->assertState(self::updateOnce(self::CONJURED, 5, 0), 4, 0);
+        $this->assertState(self::updateOnce(self::CONJURED, 0, 3), -1, 0);
+    }
+
+    public function testAnyItemWhoseNameStartsWithConjuredIsConjured(): void
+    {
+        $this->assertState(self::updateOnce('Conjured Elixir of the Mongoose', 5, 10), 4, 8);
+    }
+
     // --- Several items / several days ---
 
     public function testEachItemOfTheInventoryIsUpdatedIndependently(): void
@@ -182,6 +208,7 @@ class GildedRoseTest extends TestCase
     {
         $app = new GildedRose([null]);
 
+        // A null item fails with a TypeError (typed methods) or, before typing, a PHP warning.
         set_error_handler(static function (int $severity, string $message): bool {
             throw new \ErrorException($message, 0, $severity);
         });

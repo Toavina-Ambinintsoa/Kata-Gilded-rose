@@ -8,6 +8,7 @@ import { Item, GildedRose } from '@/gilded-rose';
 const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE = 'Backstage passes to a TAFKAL80ETC concert';
+const CONJURED = 'Conjured Mana Cake';
 const NORMAL = '+5 Dexterity Vest';
 
 function updateOnce(name: string, sellIn: number, quality: number): Item {
@@ -102,6 +103,27 @@ describe('Gilded Rose', () => {
     assertState(updateOnce(BACKSTAGE, 5, 48), 4, 50);
   });
 
+  // --- Conjured items ---
+
+  it('conjuredItemLosesTwoQualityPerDay', () => {
+    assertState(updateOnce(CONJURED, 10, 20), 9, 18);
+  });
+
+  it('conjuredItemLosesFourQualityOncePastSellByDate', () => {
+    assertState(updateOnce(CONJURED, 0, 20), -1, 16);
+    assertState(updateOnce(CONJURED, -3, 20), -4, 16);
+  });
+
+  it('conjuredItemQualityIsNeverNegative', () => {
+    assertState(updateOnce(CONJURED, 5, 1), 4, 0);
+    assertState(updateOnce(CONJURED, 5, 0), 4, 0);
+    assertState(updateOnce(CONJURED, 0, 3), -1, 0);
+  });
+
+  it('anyItemWhoseNameStartsWithConjuredIsConjured', () => {
+    assertState(updateOnce('Conjured Elixir of the Mongoose', 5, 10), 4, 8);
+  });
+
   // --- Several items / several days ---
 
   it('eachItemOfTheInventoryIsUpdatedIndependently', () => {
@@ -131,5 +153,22 @@ describe('Gilded Rose', () => {
 
   it('emptyInventoryIsSupported', () => {
     expect(new GildedRose([]).updateQuality()).toEqual([]);
+  });
+
+  // --- Invalid input is reported, not hidden ---
+  // (In TypeScript the Java NullPointerException is a TypeError.)
+
+  it('nullInventoryIsRejectedAtConstruction', () => {
+    expect(() => new GildedRose(null as unknown as Item[])).toThrow(TypeError);
+  });
+
+  it('nullItemIsRejected', () => {
+    const app = new GildedRose([null as unknown as Item]);
+    expect(() => app.updateQuality()).toThrow(TypeError);
+  });
+
+  it('itemWithoutNameIsRejected', () => {
+    const app = new GildedRose([new Item(null, 5, 10)]);
+    expect(() => app.updateQuality()).toThrow(TypeError);
   });
 });

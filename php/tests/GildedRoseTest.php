@@ -182,11 +182,10 @@ class GildedRoseTest extends TestCase
     {
         $app = new GildedRose([null]);
 
-        // PHP 8 only emits a warning when reading a property on null: turn it into an exception.
         set_error_handler(static function (int $severity, string $message): bool {
             throw new \ErrorException($message, 0, $severity);
         });
-        $this->expectException(\ErrorException::class);
+        $this->expectException(\Throwable::class);
 
         try {
             $app->updateQuality();

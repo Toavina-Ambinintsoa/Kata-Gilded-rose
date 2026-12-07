@@ -1,3 +1,4 @@
+import { expect } from 'chai';
 import { Item, GildedRose } from '@/gilded-rose';
 
 /**
@@ -18,8 +19,8 @@ function updateOnce(name: string, sellIn: number, quality: number): Item {
 }
 
 function assertState(item: Item, expectedSellIn: number, expectedQuality: number): void {
-  expect(item.sellIn).toBe(expectedSellIn);
-  expect(item.quality).toBe(expectedQuality);
+  expect(item.sellIn).to.equal(expectedSellIn);
+  expect(item.quality).to.equal(expectedQuality);
 }
 
 describe('Gilded Rose', () => {
@@ -152,23 +153,27 @@ describe('Gilded Rose', () => {
   });
 
   it('emptyInventoryIsSupported', () => {
-    expect(new GildedRose([]).updateQuality()).toEqual([]);
+    expect(new GildedRose([]).updateQuality()).to.deep.equal([]);
+  });
+
+  it('defaultsToAnEmptyInventory', () => {
+    expect(new GildedRose().items).to.deep.equal([]);
   });
 
   // --- Invalid input is reported, not hidden ---
   // (In TypeScript the Java NullPointerException is a TypeError.)
 
   it('nullInventoryIsRejectedAtConstruction', () => {
-    expect(() => new GildedRose(null as unknown as Item[])).toThrow(TypeError);
+    expect(() => new GildedRose(null as unknown as Item[])).to.throw(TypeError);
   });
 
   it('nullItemIsRejected', () => {
     const app = new GildedRose([null as unknown as Item]);
-    expect(() => app.updateQuality()).toThrow(TypeError);
+    expect(() => app.updateQuality()).to.throw(TypeError);
   });
 
   it('itemWithoutNameIsRejected', () => {
     const app = new GildedRose([new Item(null, 5, 10)]);
-    expect(() => app.updateQuality()).toThrow(TypeError);
+    expect(() => app.updateQuality()).to.throw(TypeError);
   });
 });

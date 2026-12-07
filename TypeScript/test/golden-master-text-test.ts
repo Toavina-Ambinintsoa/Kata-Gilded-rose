@@ -1,5 +1,6 @@
 import { Item, GildedRose } from '../app/gilded-rose';
 
+
 console.log("OMGHAI!")
 
 const items = [
